@@ -1,0 +1,35 @@
+# Stress Test Configuration for EMBED Scanner-based Domain Shift
+# Split on scanner_model: Base scanner (0) vs OOD scanners (2, 3, 4)
+
+data:
+  csv_file: "data/embed/embed_metadata.csv"
+  image_dir: "data/embed/images"
+  batch_size: 64
+  num_classes: 4  # Tissue density: 0, 1, 2, 3
+  n_samples: 10000  # Number of samples for test set
+
+split:
+  split_on: "scanner_model"
+  id_scanner: 0  # In-distribution scanner (base)
+  ood_scanners: [2, 3, 4]  # Out-of-distribution scanners
+  # stratify_on: Default stratification for all scanners (if stratify_per_scanner not specified)
+  # Options: "label" (tissue density), "age" (age bins: <40, 40-50, 50-60, 60-70, 70+)
+  stratify_on: ["label"]
+  # Per-scanner stratification (overrides stratify_on for specific scanners)
+  stratify_per_scanner:
+    2: ["label", "age"]  # Scanner 2: match on label AND age
+    3: ["label"]         # Scanner 3: match on label only
+    4: ["label"]         # Scanner 4: match on label only
+
+checkpoint:
+  dir: "outputs/checkpoints/embed"
+
+output:
+  predictions_dir: "outputs/predictions/embed"
+
+# Model generation config - models are built from combinations of these
+model_config:
+  architectures: ["vit","resnet", "densenet"]
+  seeds: [33, 34, 35]
+  trained_on: [0]  # Which scanner model the models were trained on
+  # Model name format: {arch}_trained_on_{trained_on}_split_on_scanner_model_seed_{seed}_epoch_15_10000_more_augments

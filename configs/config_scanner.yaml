@@ -1,0 +1,37 @@
+# Stress Test Configuration for Scanner-based Domain Shift
+# Split on ScannerType: Imaging vs Phillips
+
+data:
+  csv_file: "data/padchest/labels.csv"
+  image_dir: "data/padchest/images"
+  batch_size: 64
+
+split:
+  split_on: "ScannerType"
+  # Domain values in dataset column
+  domain_values: ["Imaging", "Phillips"]
+  # stratify_on: Controls which variables to match on between Test A and Test B
+  # Options: "label", "sex", "age" (combine in list)
+  # Examples:
+  #   []                         - No stratification (use all OOD samples)
+  #   ["label"]                  - Match only on pneumonia label
+  #   ["label", "sex"]           - Match on label + sex
+  #   ["label", "age"]           - Match on label + age
+  #   ["label", "sex", "age"]    - Full stratification (default)
+  stratify_on: ["label","age"]
+
+checkpoint:
+  dir: "outputs/checkpoints/padchest_scanner"
+
+output:
+  predictions_dir: "outputs/predictions/scanner"
+
+# Model generation config - models are built from combinations of these.
+# This is the full paper grid (3 architectures x 3 seeds x 2 domains); the
+# corresponding checkpoints are produced by classification/train_padchest.py
+# (--split_on ScannerType --trained_on {Imaging,Phillips}).
+model_config:
+  architectures: ["resnet", "densenet", "vit"]
+  seeds: [33, 34, 35]
+  trained_on: ["Imaging", "Phillips"]  # Which training domains to stress test
+  # Model name format: {arch}_trained_on_{trained_on}_seed_{seed}

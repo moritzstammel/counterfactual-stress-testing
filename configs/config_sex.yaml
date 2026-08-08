@@ -1,0 +1,30 @@
+# Stress Test Configuration for Sex-based Domain Shift
+# Split on Sex: Female (F) vs Male (M)
+
+data:
+  csv_file: "data/padchest/labels.csv"
+  image_dir: "data/padchest/images"
+  batch_size: 64
+
+split:
+  split_on: "Sex"
+  # Domain values in dataset column
+  domain_values: ["F", "M"]
+  # stratify_on: Controls which variables to match on between Test A and Test B
+  # Options: "label", "age" (for Sex split, don't stratify on sex)
+  stratify_on: ["label", "age"]
+
+checkpoint:
+  dir: "outputs/checkpoints/padchest_sex"
+
+output:
+  predictions_dir: "outputs/predictions/sex"
+
+# Model generation config - models are built from combinations of these.
+# Full paper grid (3 architectures x 3 seeds x 2 domains); checkpoints produced
+# by classification/train_padchest.py (--split_on Sex --trained_on {M,F}).
+model_config:
+  architectures: ["resnet", "densenet", "vit"]
+  seeds: [33, 34, 35]
+  trained_on: ["M", "F"]  # Which training domains to stress test
+  # Model name format: {arch}_trained_on_{trained_on}_seed_{seed}
